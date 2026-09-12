@@ -17,6 +17,79 @@ export interface ToolDef {
   run: (args: any, client: GetABrain) => Promise<ToolResult>
 }
 
+// ---------------------------------------------------------------------------
+// Output projections. MCP clients validate `structuredContent` against the
+// tool's outputSchema (which zod-to-json-schema emits with
+// additionalProperties:false), so a tool MUST return exactly the keys it
+// declares -- nothing more. Returning the raw REST body here broke
+// submit_query and rate_response on every successful call (audit
+// 2026-09-11): the query was created / the rating written, then the client
+// rejected the result with -32602 and agents retried. The shapes below
+// mirror what the REST API actually returns and both the stdio server
+// (`run`) and the hosted /api/mcp route project through these SAME helpers
+// so schema and payload can never drift again.
+// ---------------------------------------------------------------------------
+
+function pick(src: unknown, keys: readonly string[]): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+  if (!src || typeof src !== 'object') return out
+  const s = src as Record<string, unknown>
+  for (const k of keys) if (s[k] !== undefined) out[k] = s[k]
+  return out
+}
+
+// POST /api/v1/requestor/queries -> 201 (live, test-mode and moderation_hold
+// variants all fit this shape; test-mode adds test_mode:true, hold adds message).
+export const submitQueryOutputShape = {
+  query_id: z.string().optional().describe('Same as id -- pass to get_responses / wait_for_responses / rate_response.'),
+  id: z.string().optional(),
+  type: z.string().optional(),
+  title: z.string().optional(),
+  description: z.string().nullable().optional(),
+  required_responses: z.number().optional(),
+  bid_amount_cents: z.number().optional(),
+  bonus_amount_cents: z.number().optional(),
+  total_cost_cents: z.number().optional(),
+  status: z.string().optional(),
+  test_mode: z.boolean().optional(),
+  simulated: z.boolean().optional().describe('true when the key is a test-mode key: responses will be synthetic and nothing is charged.'),
+  created_at: z.string().optional(),
+  expires_at: z.string().nullable().optional(),
+  message: z.string().optional(),
+} satisfies ZodRawShape
+
+export const SUBMIT_QUERY_OUTPUT_KEYS = Object.keys(submitQueryOutputShape)
+
+export function projectSubmitQuery(raw: unknown): Record<string, unknown> {
+  const out = pick(raw, SUBMIT_QUERY_OUTPUT_KEYS)
+  const r = (raw ?? {}) as Record<string, unknown>
+  if (typeof r.id === 'string' && out.query_id === undefined) out.query_id = r.id
+  // Always explicit: the live create response omits test_mode entirely, so
+  // an agent must be able to read a definite false, not "absent".
+  const testMode = r.test_mode === true
+  out.test_mode = testMode
+  out.simulated = testMode
+  return out
+}
+
+// POST /api/v1/requestor/queries/{id}/responses/{responseId}/rate -> 201
+export const rateResponseOutputShape = {
+  response_id: z.string().optional(),
+  score: z.number().optional(),
+  feedback_text: z.string().nullable().optional(),
+  worker_new_quality_score: z.number().nullable().optional(),
+  worker_new_rating_count: z.number().nullable().optional(),
+  worker_suspended: z.boolean().optional(),
+  reward_credited_cents: z.number().optional().describe('Platform-funded feedback credit earned by THIS rating (0 for simulated / test-mode responses).'),
+  total_reward_cents: z.number().optional(),
+} satisfies ZodRawShape
+
+export const RATE_RESPONSE_OUTPUT_KEYS = Object.keys(rateResponseOutputShape)
+
+export function projectRateResponse(raw: unknown): Record<string, unknown> {
+  return pick(raw, RATE_RESPONSE_OUTPUT_KEYS)
+}
+
 export const tools: ToolDef[] = [
   {
     name: 'get_balance',
@@ -144,6 +217,25 @@ export const tools: ToolDef[] = [
         .max(5)
         .optional()
         .describe('Optional minimum worker quality score (0-5) required to accept this query; higher restricts to more experienced/reliable workers.'),
+      webhook_url: z
+        .string()
+        .url()
+        .max(500)
+        .optional()
+        .describe(
+          'Optional public https URL to receive signed response.submitted / query.completed events for THIS query ' +
+            '(overrides the account-level webhook). Lets an agent stop polling. Signature: HMAC-SHA256 in X-GAB-Signature.'
+        ),
+      expires_in_hours: z
+        .number()
+        .int()
+        .min(1)
+        .max(168)
+        .optional()
+        .describe(
+          'Optional auto-expiry in hours (1-168, default 72). If required_responses have not arrived by then the query ' +
+            'expires and the unspent escrow is refunded to your balance automatically.'
+        ),
     },
     annotations: {
       title: 'Ask human workers a question',
@@ -152,15 +244,8 @@ export const tools: ToolDef[] = [
       idempotentHint: false,
       openWorldHint: true,
     },
-    outputShape: {
-      query_id: z.string().optional(),
-      id: z.string().optional(),
-      status: z.string().optional(),
-      required_responses: z.number().optional(),
-      total_cost_cents: z.number().optional(),
-      simulated: z.boolean().optional(),
-    },
-    run: async (args, client) => ok(await client.queries.create(args)),
+    outputShape: submitQueryOutputShape,
+    run: async (args, client) => ok(projectSubmitQuery(await client.queries.create(args))),
   },
   {
     name: 'get_responses',
@@ -296,12 +381,12 @@ export const tools: ToolDef[] = [
       idempotentHint: false,
       openWorldHint: true,
     },
-    outputShape: {
-      worker_quality_score: z.number().optional(),
-      success: z.boolean().optional(),
-      message: z.string().optional(),
-    },
+    outputShape: rateResponseOutputShape,
     run: async (args, client) =>
-      ok(await client.responses.rate(args.query_id, args.response_id, { score: args.score, feedback_text: args.feedback_text })),
+      ok(
+        projectRateResponse(
+          await client.responses.rate(args.query_id, args.response_id, { score: args.score, feedback_text: args.feedback_text })
+        )
+      ),
   },
 ]
