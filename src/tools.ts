@@ -52,7 +52,11 @@ export const submitQueryOutputShape = {
   total_cost_cents: z.number().optional(),
   status: z.string().optional(),
   test_mode: z.boolean().optional(),
-  simulated: z.boolean().optional().describe('true when the key is a test-mode key: responses will be synthetic and nothing is charged.'),
+  simulated: z.boolean().optional().describe('true when the key is a test-mode key: answers come from an AI stand-in, not a real person.'),
+  notice: z.string().optional().describe('Plain-words reminder on every simulated (test-mode) result.'),
+  charged_cents: z.number().optional().describe('Test mode: sandbox price charged (per-type minimum bid x responses, no fee).'),
+  charged_from_sandbox_cents: z.number().optional(),
+  sandbox_credit_cents: z.number().optional().describe('Test mode: promotional sandbox credit left (simulated answers only, no cash value).'),
   created_at: z.string().optional(),
   expires_at: z.string().nullable().optional(),
   message: z.string().optional(),
@@ -69,6 +73,9 @@ export function projectSubmitQuery(raw: unknown): Record<string, unknown> {
   const testMode = r.test_mode === true
   out.test_mode = testMode
   out.simulated = testMode
+  if (testMode && out.notice === undefined) {
+    out.notice = 'Simulated answer from an AI stand-in, not a real person. Use test mode to build and debug your integration.'
+  }
   return out
 }
 
@@ -96,8 +103,9 @@ export const tools: ToolDef[] = [
     description:
       'Check the prepaid balance (in cents) available to fund submit_query calls, plus account mode. ' +
       'Call before submit_query if unsure funds suffice, or whenever a query fails/stalls for balance reasons. ' +
-      'Read-only, no side effects, free in test and live mode. Response includes mode ("test" = sandbox key, ' +
-      'free simulated responses; "live" = real key, real spend), and when relevant whether auto_reload is on, ' +
+      'Read-only, no side effects, free to call. Response includes mode ("test" = sandbox key: SIMULATED answers ' +
+      'from an AI stand-in, not real people; "live" = real key, real people, real spend), sandbox_credit_cents ' +
+      '(promotional credit, simulated answers only, no cash value), and when relevant whether auto_reload is on, ' +
       'plus an auto_reload_setup_url + hint to enable it so a live account does not stall at zero balance. ' +
       'Disambiguation: reports funds available to spend; does not list queries (list_queries) or responses ' +
       '(get_responses/wait_for_responses).',
@@ -105,6 +113,7 @@ export const tools: ToolDef[] = [
     annotations: { title: 'Check prepaid balance', readOnlyHint: true, openWorldHint: true },
     outputShape: {
       balance_cents: z.number().optional(),
+      sandbox_credit_cents: z.number().optional(),
       company_name: z.string().optional(),
       mode: z.string().optional(),
       auto_reload_enabled: z.boolean().optional(),
@@ -115,7 +124,9 @@ export const tools: ToolDef[] = [
       const b = await client.account.balance()
       return ok({
         balance_cents: b.balance_cents,
-        company_name: b.company_name,
+        ...((b as any).sandbox_credit_cents !== undefined ? { sandbox_credit_cents: (b as any).sandbox_credit_cents } : {}),
+        // company_name is null for accounts without one; omit it (schema is string|undefined).
+        ...(b.company_name != null ? { company_name: b.company_name } : {}),
         ...(b.mode !== undefined ? { mode: b.mode } : {}),
         ...(b.auto_reload_enabled !== undefined ? { auto_reload_enabled: b.auto_reload_enabled } : {}),
         ...(b.auto_reload_setup_url !== undefined ? { auto_reload_setup_url: b.auto_reload_setup_url } : {}),
@@ -165,8 +176,9 @@ export const tools: ToolDef[] = [
       'variant_b:{description}}; yes_no: {question}; rating_scale: {question, scale_type, scale_min, scale_max}). ' +
       'Cost/side effects: with a LIVE key this deducts (bid_amount_cents + bonus_amount_cents) * required_responses ' +
       'from balance immediately and dispatches to paid workers (fails if balance too low -- check get_balance or use ' +
-      'create_topup_link). With a TEST key, no balance is touched and responses are synthetic, marked simulated: ' +
-      'true, so you can build/test a full pipeline for free before going live. Returns immediately, does not wait -- ' +
+      'create_topup_link). With a TEST key, answers are SIMULATED by an AI stand-in, not a real person (marked simulated: ' +
+      'true, with a notice); each costs only the per-type minimum bid, paid first from the $5 sandbox credit, then from ' +
+      'balance. Use test mode to build and debug your integration before going live. Returns immediately, does not wait -- ' +
       'use get_responses (one-shot) or wait_for_responses (bounded polling) to retrieve answers.',
     inputShape: {
       type: z
@@ -264,6 +276,8 @@ export const tools: ToolDef[] = [
       completed_responses: z.number().optional(),
       required_responses: z.number().optional(),
       responses: z.array(z.any()).optional(),
+      simulated: z.boolean().optional(),
+      notice: z.string().optional(),
     },
     run: async (args, client) => {
       const q = await client.queries.get(args.query_id)
@@ -307,6 +321,8 @@ export const tools: ToolDef[] = [
       responses: z.array(z.any()).optional(),
       completed_responses: z.number().optional(),
       required_responses: z.number().optional(),
+      simulated: z.boolean().optional(),
+      notice: z.string().optional(),
       hint: z.string().optional(),
     },
     run: async (args, client) => {

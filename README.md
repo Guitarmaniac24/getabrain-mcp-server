@@ -59,7 +59,7 @@ test-ness lives in the database as an `is_test` flag on that key. No funding or 
 
 Point `GETABRAIN_API_KEY` / `GETABRAIN_API_SECRET` at a test-mode key and the server behaves identically, except:
 
-- `submit_query` never touches your balance — no charge, no `insufficient_balance` errors.
+- `submit_query` is billed at the minimum bid with no fee — paid from your one-time $5 sandbox credit first, then your balance (402 if both are empty).
 - Responses come back synthetic and are always marked **`simulated: true`**, so your pipeline (submit →
   wait/poll → rate) can be built and exercised end-to-end before any real human worker or real money is
   involved.
@@ -79,7 +79,7 @@ workers.
   pay — the agent cannot complete payment itself.
 - `submit_query` — ask real humans a question (16 query types: A/B test, rating, ranking, sentiment, yes/no,
   image/video/audio review, voice/video/photo capture, …). Returns a `query_id`. Spends balance on a live
-  key; free and `simulated: true` on a test key.
+  key; simulated (`simulated: true`) on a test key, paid from the $5 sandbox credit first.
 - `get_responses` — one-shot, read-only: current status + whatever responses exist right now, no waiting.
 - `wait_for_responses` — bounded polling (up to `max_wait_seconds`, default/max 50s); returns `ready` with
   responses once enough arrive, or `pending` — call again to keep waiting. Use this instead of `get_responses`
@@ -89,7 +89,7 @@ workers.
 
 ## Example agent flow
 
-1. `get_balance` → confirm funds (or `mode: "test"` for a free sandbox run).
+1. `get_balance` → confirm funds (or `mode: "test"` for a sandbox run; also check `sandbox_credit_cents`).
 2. If funds are short on a live key: `create_topup_link` → human completes checkout → `get_balance` again.
 3. `submit_query` → get `query_id`.
 4. `wait_for_responses` (repeat while `pending`) → read the human (or simulated, in test mode) answers.
