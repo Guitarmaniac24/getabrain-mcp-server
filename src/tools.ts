@@ -60,6 +60,7 @@ export const submitQueryOutputShape = {
   created_at: z.string().optional(),
   expires_at: z.string().nullable().optional(),
   message: z.string().optional(),
+  quote: z.record(z.any()).optional().describe('quote_only result: exact total_cost_cents, fee, min/suggested bid and standard/fast speed options. Nothing was sent or charged.'),
 } satisfies ZodRawShape
 
 export const SUBMIT_QUERY_OUTPUT_KEYS = Object.keys(submitQueryOutputShape)
@@ -67,6 +68,7 @@ export const SUBMIT_QUERY_OUTPUT_KEYS = Object.keys(submitQueryOutputShape)
 export function projectSubmitQuery(raw: unknown): Record<string, unknown> {
   const out = pick(raw, SUBMIT_QUERY_OUTPUT_KEYS)
   const r = (raw ?? {}) as Record<string, unknown>
+  if (r.quote) return { quote: r.quote }
   if (typeof r.id === 'string' && out.query_id === undefined) out.query_id = r.id
   // Always explicit: the live create response omits test_mode entirely, so
   // an agent must be able to read a definite false, not "absent".
@@ -174,8 +176,12 @@ export const tools: ToolDef[] = [
       `tasks a model should not answer itself. "type" selects the question format (one of: ${QUERY_TYPES.join(', ')}); ` +
       '"content_data" is the matching type-specific payload (e.g. ab_test: {question, variant_a:{description}, ' +
       'variant_b:{description}}; yes_no: {question}; rating_scale: {question, scale_type, scale_min, scale_max}). ' +
+      'PRICE: before sending a paid question, call this with quote_only: true to get the EXACT cost (worker pay + ' +
+      'platform fee = total_cost_cents) plus standard and fast speed options, and tell the user that exact number -- ' +
+      'never estimate a price yourself. Omit bid_amount_cents to use the balanced suggested bid; a higher bid is shown to ' +
+      'workers first, so it gets answered faster. ' +
       'Cost/side effects: with a LIVE key this deducts (bid_amount_cents + bonus_amount_cents) * required_responses ' +
-      'from balance immediately and dispatches to paid workers (fails if balance too low -- check get_balance or use ' +
+      'plus the platform fee (20% on top; workers keep the full bid) from balance immediately and dispatches to paid workers (fails if balance too low -- check get_balance or use ' +
       'create_topup_link). With a TEST key, answers are SIMULATED by an AI stand-in, not a real person (marked simulated: ' +
       'true, with a notice); each costs only the per-type minimum bid, paid first from the $5 sandbox credit, then from ' +
       'balance. Use test mode to build and debug your integration before going live. Returns immediately, does not wait -- ' +
@@ -197,13 +203,19 @@ export const tools: ToolDef[] = [
         .min(1)
         .max(1000)
         .describe('Number of distinct human worker responses to collect before the query is considered complete (1-1000).'),
+      quote_only: z
+        .boolean()
+        .optional()
+        .describe('true = return the exact price (quote.total_cost_cents) and speed options WITHOUT sending or charging anything.'),
       bid_amount_cents: z
         .number()
         .int()
         .min(5)
         .max(10000000)
+        .optional()
         .describe(
-          'Cents paid to EACH worker per accepted response (absolute floor 5 = $0.05, max 10000000 = $100,000.00). ' +
+          'Optional. Omit to use the balanced suggested bid (1.5x the minimum). Set higher for faster answers. ' +
+            'Cents paid to EACH worker per accepted response (absolute floor 5 = $0.05, max 10000000 = $100,000.00). ' +
             'The REAL minimum is effort-based, not flat: it scales with how long the query type honestly takes a worker to ' +
             'answer, priced at a fair ~$9/hr (0.25 cents/second). Quick types (yes_no, multiple_choice, sentiment, ab_test, ' +
             'headline_test, rating_scale) floor around 5 cents; medium types (image_comparison, image_selection, ranking, ' +
@@ -214,7 +226,7 @@ export const tools: ToolDef[] = [
             'proportionally higher bids. Bidding below the type-appropriate minimum is rejected with a 400 telling you the ' +
             'exact floor; call GET /requestor/suggested-bid?type=... for the current min_bid_cents and suggested_bid_cents ' +
             'for a given type before submitting. Total cost = (bid_amount_cents + bonus_amount_cents) * required_responses, ' +
-            'deducted from balance in live mode. In test mode each response costs the per-type minimum bid, taken from the $5 sandbox credit first.'
+            'plus the 20% platform fee, deducted from balance in live mode. In test mode each response costs the per-type minimum bid, taken from the $5 sandbox credit first.'
         ),
       description: z.string().optional().describe('Optional longer explanation/context shown to workers alongside the title, for extra instructions or background.'),
       bonus_amount_cents: z
@@ -295,7 +307,8 @@ export const tools: ToolDef[] = [
       'Poll for human responses to a query, blocking for up to max_wait_seconds (default 50, max 50) before returning. ' +
       'Use right after submit_query to wait for real answers in one call instead of manually re-checking with get_responses. ' +
       'DOES NOT GUARANTEE COMPLETION -- if min_responses have not arrived within the time budget it returns status ' +
-      '"pending" (with a hint to call again) rather than erroring; call again to keep waiting. Returns status "ready" ' +
+      '"pending" rather than erroring. Call it ONCE after submit_query; if still pending, tell the user the question is ' +
+      'sent and they can ask for results later, instead of looping. Returns status "ready" ' +
       'with the responses array once enough have arrived (or the query otherwise completed). Read-only / free -- cost ' +
       'was already charged by submit_query. Disambiguation: unlike get_responses (instant, one-shot, may return 0 ' +
       'responses), this actively waits, trading time for a higher chance of a complete result.',
@@ -345,7 +358,8 @@ export const tools: ToolDef[] = [
           status: 'pending',
           completed_responses: q.completed_responses ?? 0,
           required_responses: q.required_responses,
-          hint: 'Call wait_for_responses again to keep waiting for more human answers.',
+          hint: 'Real people are answering; this can take minutes to hours. Do NOT keep waiting: tell the user the question is sent, ' +
+            'that they can carry on, and that they can ask "any answers yet?" any time (then call get_responses).',
         })
       }
     },
