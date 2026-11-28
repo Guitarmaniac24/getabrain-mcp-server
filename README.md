@@ -2,9 +2,28 @@
   <img src="./logo.png" alt="GetABrain" width="128" height="128" />
 </p>
 
-# @getabrain/mcp-server
+# GetABrain MCP server: human-in-the-loop for AI agents
 
-MCP server for [GetABrain.ai](https://getabrain.ai) — give your AI agent real human judgment as native tools.
+[![npm](https://img.shields.io/npm/v/@getabrain/mcp-server)](https://www.npmjs.com/package/@getabrain/mcp-server)
+[![MCP Registry](https://img.shields.io/badge/MCP-registry-blue)](https://registry.modelcontextprotocol.io)
+
+**Let your AI agent ask real people.** GetABrain is a human-in-the-loop API: an agent sends a question,
+paid human workers answer it, and the answers come back as structured JSON. Use it when a model should
+not decide alone: human approval before an action, taste and preference tests, A/B tests with real people,
+content review, fact checks against the real world, or human-labelled evaluation data.
+
+- **16 question types:** yes/no, multiple choice, rating scale, ranking, A/B test, sentiment, image
+  comparison, image analysis, video and audio review, photo, voice and video capture, free text.
+- **Pay per answer:** you set the bid (minimums are about $9/hour of a worker's time) plus a 20% fee.
+- **Safe to build against:** a test-mode key gives a $5 sandbox credit and clearly labelled simulated answers.
+- **Works with** Claude (Desktop, Code, claude.ai connectors), Cursor, Windsurf, VS Code, and any MCP
+  client; also a REST API and Node / Python SDKs.
+
+**Common uses:** human approval step in an agent workflow · RLHF-style preference data · "which headline
+would you click" tests · UX and copy feedback · checking an AI answer with real people · crowd opinion polls.
+
+Docs: https://www.getabrain.ai/docs · Human-in-the-loop guide: https://www.getabrain.ai/human-in-the-loop ·
+Compare with MTurk and Prolific: https://www.getabrain.ai/vs/mturk-prolific
 
 ## Use with Claude Desktop / Cursor
 

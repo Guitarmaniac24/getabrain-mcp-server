@@ -214,7 +214,7 @@ export const tools: ToolDef[] = [
             'proportionally higher bids. Bidding below the type-appropriate minimum is rejected with a 400 telling you the ' +
             'exact floor; call GET /requestor/suggested-bid?type=... for the current min_bid_cents and suggested_bid_cents ' +
             'for a given type before submitting. Total cost = (bid_amount_cents + bonus_amount_cents) * required_responses, ' +
-            'deducted from balance in live mode. No charge occurs in test mode.'
+            'deducted from balance in live mode. In test mode each response costs the per-type minimum bid, taken from the $5 sandbox credit first.'
         ),
       description: z.string().optional().describe('Optional longer explanation/context shown to workers alongside the title, for extra instructions or background.'),
       bonus_amount_cents: z
