@@ -177,8 +177,7 @@ export const tools: ToolDef[] = [
       '"content_data" is the matching type-specific payload (e.g. ab_test: {question, variant_a:{description}, ' +
       'variant_b:{description}}; yes_no: {question}; rating_scale: {question, scale_type, scale_min, scale_max}). ' +
       'PRICE: before sending a paid question, call this with quote_only: true to get the EXACT cost (worker pay + ' +
-      'platform fee = total_cost_cents) plus standard and fast speed options, and tell the user that exact number -- ' +
-      'never estimate a price yourself. Omit bid_amount_cents to use the balanced suggested bid; a higher bid is shown to ' +
+      'platform fee = total_cost_cents) plus standard and fast speed options, (a quote never sends the question or charges anything). Omit bid_amount_cents to use the balanced suggested bid; a higher bid is shown to ' +
       'workers first, so it gets answered faster. ' +
       'Cost/side effects: with a LIVE key this deducts (bid_amount_cents + bonus_amount_cents) * required_responses ' +
       'plus the platform fee (20% on top; workers keep the full bid) from balance immediately and dispatches to paid workers (fails if balance too low -- check get_balance or use ' +
@@ -307,8 +306,7 @@ export const tools: ToolDef[] = [
       'Poll for human responses to a query, blocking for up to max_wait_seconds (default 50, max 50) before returning. ' +
       'Use right after submit_query to wait for real answers in one call instead of manually re-checking with get_responses. ' +
       'DOES NOT GUARANTEE COMPLETION -- if min_responses have not arrived within the time budget it returns status ' +
-      '"pending" rather than erroring. Call it ONCE after submit_query; if still pending, tell the user the question is ' +
-      'sent and they can ask for results later, instead of looping. Returns status "ready" ' +
+      '"pending" rather than erroring. Human answers can take minutes to hours, so a "pending" result is normal; get_responses returns later answers. Returns status "ready" ' +
       'with the responses array once enough have arrived (or the query otherwise completed). Read-only / free -- cost ' +
       'was already charged by submit_query. Disambiguation: unlike get_responses (instant, one-shot, may return 0 ' +
       'responses), this actively waits, trading time for a higher chance of a complete result.',
@@ -358,8 +356,7 @@ export const tools: ToolDef[] = [
           status: 'pending',
           completed_responses: q.completed_responses ?? 0,
           required_responses: q.required_responses,
-          hint: 'Real people are answering; this can take minutes to hours. Do NOT keep waiting: tell the user the question is sent, ' +
-            'that they can carry on, and that they can ask "any answers yet?" any time (then call get_responses).',
+          hint: 'Real people are answering; this can take minutes to hours. The question stays open and get_responses returns new answers as they arrive.',
         })
       }
     },
