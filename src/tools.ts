@@ -110,7 +110,7 @@ export const tools: ToolDef[] = [
       '(promotional credit, simulated answers only, no cash value), and when relevant whether auto_reload is on, ' +
       'plus an auto_reload_setup_url + hint to enable it so a live account does not stall at zero balance. ' +
       'Disambiguation: reports funds available to spend; does not list queries (list_queries) or responses ' +
-      '(get_responses/wait_for_responses).',
+      '(get_responses/wait_for_responses). On a subscription, also plan, usage_pct (0-100 of this month) and resets_at.',
     inputShape: {},
     annotations: { title: 'Check prepaid balance', readOnlyHint: true, openWorldHint: true },
     outputShape: {
@@ -121,6 +121,9 @@ export const tools: ToolDef[] = [
       auto_reload_enabled: z.boolean().optional(),
       auto_reload_setup_url: z.string().optional(),
       hint: z.string().optional(),
+      plan: z.string().optional(),
+      usage_pct: z.number().optional(),
+      resets_at: z.string().optional(),
     },
     run: async (_args, client) => {
       const b = await client.account.balance()
@@ -133,6 +136,10 @@ export const tools: ToolDef[] = [
         ...(b.auto_reload_enabled !== undefined ? { auto_reload_enabled: b.auto_reload_enabled } : {}),
         ...(b.auto_reload_setup_url !== undefined ? { auto_reload_setup_url: b.auto_reload_setup_url } : {}),
         ...(b.hint !== undefined ? { hint: b.hint } : {}),
+        // Plan fields are null without a subscription; omit (schema is string|number|undefined).
+        ...(b.plan != null ? { plan: b.plan } : {}),
+        ...(b.usage_pct != null ? { usage_pct: b.usage_pct } : {}),
+        ...(b.resets_at != null ? { resets_at: b.resets_at } : {}),
       })
     },
   },
@@ -206,6 +213,13 @@ export const tools: ToolDef[] = [
         .boolean()
         .optional()
         .describe('true = return the exact price (quote.total_cost_cents) and speed options WITHOUT sending or charging anything.'),
+      speed: z
+        .enum(['relaxed', 'standard', 'fast', 'rush'])
+        .optional()
+        .describe(
+          'Optional pay level used when bid_amount_cents is omitted: relaxed/standard/fast/rush = 1x/1.5x/2.5x/4x the type minimum bid. ' +
+            'Faster pays workers more so they pick it up first; no answer time is promised. An explicit bid_amount_cents wins.'
+        ),
       bid_amount_cents: z
         .number()
         .int()
@@ -259,6 +273,8 @@ export const tools: ToolDef[] = [
           'Optional auto-expiry in hours (1-168, default 72). If required_responses have not arrived by then the query ' +
             'expires and the unspent escrow is refunded to your balance automatically.'
         ),
+      required_answer_devices: z.array(z.enum(['phone', 'tablet', 'desktop'])).optional()
+        .describe('Optional: only answers SUBMITTED from these devices (phone/tablet/desktop) count. Empty = any.'),
     },
     annotations: {
       title: 'Ask human workers a question',
