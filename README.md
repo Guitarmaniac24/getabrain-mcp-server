@@ -12,8 +12,8 @@ paid human workers answer it, and the answers come back as structured JSON. Use 
 not decide alone: human approval before an action, taste and preference tests, A/B tests with real people,
 content review, fact checks against the real world, or human-labelled evaluation data.
 
-- **16 question types:** yes/no, multiple choice, rating scale, ranking, A/B test, sentiment, image
-  comparison, image analysis, video and audio review, photo, voice and video capture, free text.
+- **Structured question types:** yes/no, multiple choice, rating scale, ranking, A/B test, sentiment, image
+  comparison, image analysis, video and audio review, free text.
 - **Pay per answer:** you set the bid (minimums are about $9/hour of a worker's time) plus a 20% fee.
 - **Safe to build against:** a test-mode key gives a $5 sandbox credit and clearly labelled simulated answers.
 - **Works with** Claude (Desktop, Code, claude.ai connectors), Cursor, Windsurf, VS Code, and any MCP
@@ -96,8 +96,8 @@ workers.
   (with a setup link + hint when it's off and would otherwise stall a live account at zero balance).
 - `create_topup_link` — mints a Stripe Checkout URL to add funds (min $5); a human opens it in a browser to
   pay — the agent cannot complete payment itself.
-- `submit_query` — ask real humans a question (16 query types: A/B test, rating, ranking, sentiment, yes/no,
-  image/video/audio review, voice/video/photo capture, …). Returns a `query_id`. Spends balance on a live
+- `submit_query` — ask real humans a question (A/B test, rating, ranking, sentiment, yes/no,
+  image/video/audio review, free text, …). Returns a `query_id`. Spends balance on a live
   key; simulated (`simulated: true`) on a test key, paid from the $5 sandbox credit first.
 - `get_responses` — one-shot, read-only: current status + whatever responses exist right now, no waiting.
 - `wait_for_responses` — bounded polling (up to `max_wait_seconds`, default/max 50s); returns `ready` with

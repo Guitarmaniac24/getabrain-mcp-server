@@ -1,6 +1,6 @@
 {
   "name": "@getabrain/mcp-server",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "MCP server for GetABrain.ai \u2014 real human judgment as agent tools",
   "type": "module",
   "bin": {
@@ -20,7 +20,7 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@getabrain/sdk": "^0.3.0",
+    "@getabrain/sdk": "^0.3.1",
     "@modelcontextprotocol/sdk": "^1.18.0",
     "zod": "^3.25.0"
   },

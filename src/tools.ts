@@ -1,5 +1,5 @@
 import { z, type ZodRawShape } from 'zod'
-import { QUERY_TYPES, TimeoutError, type GetABrain } from '@getabrain/sdk'
+import { LIVE_QUERY_TYPES, TimeoutError, type GetABrain } from '@getabrain/sdk'
 import { ok, type ToolResult } from './result'
 
 export interface ToolDef {
@@ -180,7 +180,7 @@ export const tools: ToolDef[] = [
     description:
       'Submit a structured question to real human workers, returning a query_id -- the entry point for any ' +
       'human-in-the-loop (HITL) step: judgment calls, subjective evaluation, approval/review, or "ask a real person" ' +
-      `tasks a model should not answer itself. "type" selects the question format (one of: ${QUERY_TYPES.join(', ')}); ` +
+      `tasks a model should not answer itself. "type" selects the question format (one of: ${LIVE_QUERY_TYPES.join(', ')}); ` +
       '"content_data" is the matching type-specific payload (e.g. ab_test: {question, variant_a:{description}, ' +
       'variant_b:{description}}; yes_no: {question}; rating_scale: {question, scale_type, scale_min, scale_max}). ' +
       'PRICE: before sending a paid question, call this with quote_only: true to get the EXACT cost (worker pay + ' +
@@ -194,8 +194,8 @@ export const tools: ToolDef[] = [
       'use get_responses (one-shot) or wait_for_responses (bounded polling) to retrieve answers.',
     inputShape: {
       type: z
-        .enum(QUERY_TYPES as unknown as [string, ...string[]])
-        .describe(`Question format/template. One of: ${QUERY_TYPES.join(', ')}. Determines the required shape of content_data.`),
+        .enum(LIVE_QUERY_TYPES as unknown as [string, ...string[]])
+        .describe(`Question format/template. One of: ${LIVE_QUERY_TYPES.join(', ')}. Determines the required shape of content_data.`),
       title: z.string().min(5).max(255).describe('Short human-readable title for the query, shown to workers as the task headline (5-255 characters).'),
       content_data: z
         .record(z.any())
@@ -232,8 +232,8 @@ export const tools: ToolDef[] = [
             'The REAL minimum is effort-based, not flat: it scales with how long the query type honestly takes a worker to ' +
             'answer, priced at a fair ~$9/hr (0.25 cents/second). Quick types (yes_no, multiple_choice, sentiment, ab_test, ' +
             'headline_test, rating_scale) floor around 5 cents; medium types (image_comparison, image_selection, ranking, ' +
-            'text, image_analysis) around 8-12 cents; capture types (voice_capture, photo_capture, custom) around 15 cents; ' +
-            'longer types (free_form_text, video_capture) around 30 cents. video_review and audio_review scale with the ' +
+            'text, image_analysis) around 8-12 cents; ' +
+            'longer types (free_form_text) around 30 cents. video_review and audio_review scale with the ' +
             'actual clip length (content_data.video_duration_seconds / audio_duration_seconds) plus a review/write-up ' +
             'overhead, so a 10-minute video review requires roughly $1.65+ -- there is no upper cap, longer clips need ' +
             'proportionally higher bids. Bidding below the type-appropriate minimum is rejected with a 400 telling you the ' +
