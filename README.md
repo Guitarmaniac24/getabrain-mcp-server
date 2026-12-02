@@ -14,7 +14,7 @@ content review, fact checks against the real world, or human-labelled evaluation
 
 - **Structured question types:** yes/no, multiple choice, rating scale, ranking, A/B test, sentiment, image
   comparison, image analysis, video and audio review, free text.
-- **Pay per answer:** you set the bid (minimums are about $9/hour of a worker's time) plus a 20% fee.
+- **Pay per answer:** you set the bid (minimums are about $9/hour of a worker's time) plus a 20% fee (lower on a monthly plan: https://www.getabrain.ai/pricing).
 - **Safe to build against:** a test-mode key gives a $5 sandbox credit and clearly labelled simulated answers.
 - **Works with** Claude (Desktop, Code, claude.ai connectors), Cursor, Windsurf, VS Code, and any MCP
   client; also a REST API and Node / Python SDKs.
@@ -49,8 +49,9 @@ Get your API key by signing up at https://getabrain.ai.
 ## Remote (hosted) MCP server -- no install
 
 Prefer not to run anything locally? GetABrain also hosts this same server over Streamable HTTP at
-`https://www.getabrain.ai/api/mcp`. Point any MCP client that supports remote servers at that URL and
-pass your key pair as headers instead of env vars:
+`https://www.getabrain.ai/api/mcp`. The simplest setup is the URL alone: `{"url": "https://www.getabrain.ai/api/mcp"}`.
+Clients that support MCP OAuth then open a GetABrain sign-in, with no keys to paste.
+Sign-in connects your live account. For a test-mode key, or a client without OAuth, pass the key pair as headers:
 
 ```json
 {
@@ -66,8 +67,7 @@ pass your key pair as headers instead of env vars:
 }
 ```
 
-Same 7 tools, same schemas, same test-mode support -- see `docs/deploy/remote-mcp.md` in this repo for
-details (Smithery-style clients, auth requirements, etc).
+Same 7 tools, same schemas, same test-mode support. Docs: https://www.getabrain.ai/docs
 
 ## Test mode
 
