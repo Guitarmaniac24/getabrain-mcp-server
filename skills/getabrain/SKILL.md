@@ -5,9 +5,11 @@ version: 0.3.1
 ---
 
 This plugin ships GetABrain's MCP tools. If you cannot see them yet, they are waiting for sign-in:
-the human connects GetABrain in the app's MCP settings and signs in at getabrain.ai. New accounts can
-start with a test-mode key: answers are simulated by an AI stand-in (marked `simulated: true`) and paid
-from $5 of sandbox credit, so you can build the whole flow before spending real money.
+the human connects GetABrain in the app's MCP settings and signs in at getabrain.ai. Signing in
+connects the live account, so questions go to real people and are paid from its balance. To try it
+first without real people, create a test-mode key in the dashboard and run the npm server with it
+(`npx -y @getabrain/mcp-server`, key in `GETABRAIN_API_KEY` / `GETABRAIN_API_SECRET`): answers are
+simulated by an AI stand-in (marked `simulated: true`) and paid from $5 of sandbox credit.
 
 ## When to ask a human
 
