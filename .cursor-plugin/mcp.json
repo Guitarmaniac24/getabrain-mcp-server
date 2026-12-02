@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "getabrain": {
+      "url": "https://www.getabrain.ai/api/mcp"
+    }
+  }
+}

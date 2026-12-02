@@ -1,0 +1,14 @@
+{
+  "name": "getabrain",
+  "displayName": "GetABrain",
+  "version": "0.3.1",
+  "description": "ChatGPT in reverse: your agent asks the questions and verified US people answer them. Send a question from your agent and get structured, schema-validated answers back. 13 live question types: yes/no, multiple choice, ratings, rankings, A/B tests, sentiment, image comparison, video and audio review and more. Pay per answer, from $0.05 plus our fee. Start with a test-mode key and $5 of sandbox credit, no card.",
+  "author": { "name": "GetABrain", "url": "https://www.getabrain.ai" },
+  "homepage": "https://www.getabrain.ai",
+  "repository": "https://github.com/Guitarmaniac24/getabrain-mcp-server",
+  "license": "MIT",
+  "keywords": ["human-in-the-loop", "human-feedback", "mcp", "ai-agents", "ab-testing", "rlhf", "crowdsourcing"],
+  "logo": "logo.png",
+  "skills": "./skills/",
+  "mcpServers": "./.cursor-plugin/mcp.json"
+}
