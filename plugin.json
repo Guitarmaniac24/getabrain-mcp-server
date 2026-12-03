@@ -1,11 +1,29 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "getabrain",
+  "displayName": "GetABrain",
   "version": "0.3.1",
   "description": "ChatGPT in reverse: your agent asks the questions and verified US people answer them. Structured, schema-validated answers for 13 question types. Pay per answer, from $0.05 plus our fee. Test-mode keys come with $5 of sandbox credit.",
-  "author": { "name": "GetABrain", "url": "https://www.getabrain.ai" },
+  "author": {
+    "name": "GetABrain",
+    "url": "https://www.getabrain.ai"
+  },
   "homepage": "https://www.getabrain.ai",
   "repository": "https://github.com/Guitarmaniac24/getabrain-mcp-server",
   "license": "MIT",
-  "keywords": ["human-in-the-loop", "human-feedback", "mcp", "ai-agents", "ab-testing", "rlhf", "crowdsourcing"]
+  "keywords": [
+    "human-in-the-loop",
+    "human-feedback",
+    "mcp",
+    "ai-agents",
+    "ab-testing",
+    "rlhf",
+    "crowdsourcing"
+  ],
+  "logo": "logo.png",
+  "suggestedPrompts": [
+    "Ask 5 real people which of these two headlines they would click",
+    "Get a human yes/no approval before you send this email",
+    "Have 3 people rate this AI answer from 1 to 5 and explain why"
+  ]
 }

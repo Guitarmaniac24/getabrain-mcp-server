@@ -112,7 +112,7 @@ export const tools: ToolDef[] = [
       'Disambiguation: reports funds available to spend; does not list queries (list_queries) or responses ' +
       '(get_responses/wait_for_responses). On a subscription, also plan, usage_pct (0-100 of this month) and resets_at.',
     inputShape: {},
-    annotations: { title: 'Check prepaid balance', readOnlyHint: true, openWorldHint: true },
+    annotations: { title: 'Check prepaid balance', readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     outputShape: {
       balance_cents: z.number().optional(),
       sandbox_credit_cents: z.number().optional(),
@@ -279,7 +279,8 @@ export const tools: ToolDef[] = [
     annotations: {
       title: 'Ask human workers a question',
       readOnlyHint: false,
-      destructiveHint: false,
+      // Spends prepaid balance and pays workers; it can't be undone (OpenAI plugin review, 2026-12).
+      destructiveHint: true,
       idempotentHint: false,
       openWorldHint: true,
     },
@@ -297,7 +298,7 @@ export const tools: ToolDef[] = [
     inputShape: {
       query_id: z.string().describe('The id returned by submit_query, identifying which query to read.'),
     },
-    annotations: { title: 'Get query responses', readOnlyHint: true, openWorldHint: true },
+    annotations: { title: 'Get query responses', readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     outputShape: {
       status: z.string().optional(),
       completed_responses: z.number().optional(),
@@ -342,7 +343,7 @@ export const tools: ToolDef[] = [
         .optional()
         .describe('Maximum seconds to poll before giving up and returning status "pending" if not enough responses arrived yet (default 50, max 50).'),
     },
-    annotations: { title: 'Wait for human responses', readOnlyHint: true, openWorldHint: true },
+    annotations: { title: 'Wait for human responses', readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     outputShape: {
       status: z.string().optional(),
       responses: z.array(z.any()).optional(),
@@ -391,7 +392,7 @@ export const tools: ToolDef[] = [
         .describe('Optional filter to only return queries in this status (e.g. "active", "pending", "completed", "cancelled", "failed", "expired"). Omit to return all statuses.'),
       limit: z.number().int().min(1).max(100).optional().describe('Maximum number of queries to return, most recent first (1-100, default server-side).'),
     },
-    annotations: { title: 'List your queries', readOnlyHint: true, openWorldHint: true },
+    annotations: { title: 'List your queries', readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     outputShape: {
       queries: z.array(z.any()).optional(),
       total: z.number().optional(),

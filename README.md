@@ -69,6 +69,16 @@ Sign-in connects your live account. For a test-mode key, or a client without OAu
 
 Same 7 tools, same schemas, same test-mode support. Docs: https://www.getabrain.ai/docs
 
+## Gemini CLI / Antigravity
+
+```bash
+gemini extensions install https://github.com/Guitarmaniac24/getabrain-mcp-server   # then /mcp auth getabrain
+agy plugin install https://github.com/Guitarmaniac24/getabrain-mcp-server          # asks for your key pair
+```
+
+Gemini CLI signs in through GetABrain OAuth (your live account). Antigravity asks for a key pair, so a
+test-mode key works there too. Both ship the same skill that tells the agent when to ask a human.
+
 ## Test mode
 
 Test mode is a flag on the key, not a different key format. When you mint an API key — via

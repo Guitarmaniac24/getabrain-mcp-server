@@ -1,0 +1,11 @@
+{
+  "name": "getabrain",
+  "version": "0.3.1",
+  "description": "Ask real people instead of guessing: your agent sends a question, verified US people answer it. Structured answers for 13 question types; sign in at getabrain.ai on first use.",
+  "mcpServers": {
+    "getabrain": {
+      "type": "http",
+      "url": "https://www.getabrain.ai/api/mcp"
+    }
+  }
+}

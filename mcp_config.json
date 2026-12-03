@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "getabrain": {
+      "url": "https://www.getabrain.ai/api/mcp",
+      "headers": {
+        "X-API-Key": "${GETABRAIN_API_KEY}",
+        "X-API-Secret": "${GETABRAIN_API_SECRET}"
+      },
+      "variables": [
+        {
+          "name": "GETABRAIN_API_KEY",
+          "title": "GetABrain API key",
+          "description": "Your gab_k_ key. A test-mode key gets simulated answers paid from $5 of sandbox credit; a live key sends questions to real people.",
+          "link": "https://www.getabrain.ai/requestor/keys"
+        },
+        {
+          "name": "GETABRAIN_API_SECRET",
+          "title": "GetABrain API secret",
+          "description": "The gab_s_ secret shown once when you created the key.",
+          "link": "https://www.getabrain.ai/requestor/keys"
+        }
+      ]
+    }
+  }
+}
