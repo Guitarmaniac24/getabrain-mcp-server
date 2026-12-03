@@ -79,6 +79,15 @@ agy plugin install https://github.com/Guitarmaniac24/getabrain-mcp-server       
 Gemini CLI signs in through GetABrain OAuth (your live account). Antigravity asks for a key pair, so a
 test-mode key works there too. Both ship the same skill that tells the agent when to ask a human.
 
+## Use GetABrain in Grok
+
+1. Open https://grok.com/connectors and click **New Connector**, then **Custom**.
+2. Enter `https://www.getabrain.ai/api/mcp` and sign in to GetABrain when Grok asks.
+
+Grok finds the sign-in on its own (standard MCP OAuth discovery), so there are no keys to paste. Sign-in
+connects your live account. On Grok Business / Enterprise, a team admin adds it first at console.x.ai
+(**Grok Business → Connectors → + Add Connector → Other**, same URL).
+
 ## Test mode
 
 Test mode is a flag on the key, not a different key format. When you mint an API key — via
