@@ -25,6 +25,16 @@ would you click" tests · UX and copy feedback · checking an AI answer with rea
 Docs: https://www.getabrain.ai/docs · Human-in-the-loop guide: https://www.getabrain.ai/human-in-the-loop ·
 Compare with MTurk and Prolific: https://www.getabrain.ai/vs/mturk-prolific
 
+## Connect a project from your browser
+
+```bash
+npx -y @getabrain/mcp-server@latest login
+```
+
+Your browser opens, you sign up or log in with your own password and press Allow. A revocable key lands in `./.env`
+(added to `.gitignore`) and is never printed. **Test mode** is ticked: simulated answers, no real people. A new account
+clicks the verification link in its email before the $5 test credit works.
+
 ## Use with Claude Desktop / Cursor
 
 Add to your MCP client config (e.g. `claude_desktop_config.json`):

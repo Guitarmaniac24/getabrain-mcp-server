@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "getabrain",
   "displayName": "GetABrain",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "ChatGPT in reverse: your agent asks the questions and verified US people answer them. Structured, schema-validated answers for 13 question types. Pay per answer, from $0.05 plus our fee. Test-mode keys come with $5 of sandbox credit.",
   "author": {
     "name": "GetABrain",
