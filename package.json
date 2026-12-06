@@ -27,7 +27,7 @@
   "devDependencies": {
     "@types/node": "^22",
     "tsup": "^8.0.0",
-    "typescript": "^5"
+    "typescript": "^7"
   },
   "license": "MIT",
   "mcpName": "io.github.Guitarmaniac24/getabrain",
