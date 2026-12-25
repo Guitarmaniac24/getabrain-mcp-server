@@ -7,6 +7,8 @@
 [![npm](https://img.shields.io/npm/v/@getabrain/mcp-server)](https://www.npmjs.com/package/@getabrain/mcp-server)
 [![MCP Registry](https://img.shields.io/badge/MCP-registry-blue)](https://registry.modelcontextprotocol.io)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-guitarmaniac24-getabrain-mcp-server-fca32cf3/badge.svg)](https://www.tensorblock.co/mcp/servers/github-guitarmaniac24-getabrain-mcp-server-fca32cf3)
+
 **Let your AI agent ask real people.** GetABrain is a human-in-the-loop API: an agent sends a question,
 paid human workers answer it, and the answers come back as structured JSON. Use it when a model should
 not decide alone: human approval before an action, taste and preference tests, A/B tests with real people,
